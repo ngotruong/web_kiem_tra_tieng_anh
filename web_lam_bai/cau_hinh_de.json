@@ -1,0 +1,28 @@
+{
+  "_huong_dan": {
+    "loai": "'on_tap' (Bài Ôn tập - không cần mã) hoặc 'kiem_tra' (Bài Kiểm tra thật - bắt buộc nhập mã)",
+    "ma_truy_cap": "Mã bảo mật học sinh phải nhập (chỉ áp dụng khi loai = 'kiem_tra', để trống nếu không cần)",
+    "mo_tu": "Giờ mở đề dạng YYYY-MM-DDTHH:MM:SS+07:00 (để trống = mở ngay)",
+    "dong_luc": "Giờ đóng vĩnh viễn dạng YYYY-MM-DDTHH:MM:SS+07:00 (để trống = không giới hạn)"
+  },
+  "de_thi": {
+    "tu-sinh_on-tap-u456_de01": {
+      "loai": "on_tap",
+      "ma_truy_cap": "",
+      "mo_tu": "",
+      "dong_luc": ""
+    },
+    "tu-sinh_on-tap-u456_de02": {
+      "loai": "on_tap",
+      "ma_truy_cap": "",
+      "mo_tu": "",
+      "dong_luc": ""
+    },
+    "tu-sinh_on-tap-u456_de03": {
+      "loai": "on_tap",
+      "ma_truy_cap": "",
+      "mo_tu": "",
+      "dong_luc": ""
+    }
+  }
+}

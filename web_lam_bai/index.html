@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Làm Bài Tiếng Anh Trực Tuyến</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --warn: #d97706;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: #0f172a; color: #fff; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.15);
+    }
+    header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .meta-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .timer {
+      background: #1e293b; border: 1px solid #334155; padding: 6px 12px;
+      border-radius: 8px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    main { max-width: 900px; margin: 20px auto 60px; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(15,23,42,.05);
+    }
+    .gate-card { max-width: 600px; margin: 36px auto; padding: 28px; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: .82rem; font-weight: 700; margin-bottom: 10px;
+    }
+    .badge.review { background: #dbeafe; color: #1e40af; }
+    .badge.test { background: #fee2e2; color: #991b1b; }
+    .status-note {
+      padding: 10px 12px; border-radius: 8px; font-size: .9rem; margin: 12px 0;
+    }
+    .status-note.info { background: #f1f5f9; color: #334155; }
+    .status-note.err { background: #fee2e2; color: #991b1b; font-weight: 600; }
+    .status-note.ok { background: #dcfce7; color: #166534; }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: .92rem; font-weight: 600; margin-bottom: 14px; }
+    input[type="text"], input[type="password"], select, textarea {
+      padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: .95rem; font-family: inherit; width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+    }
+    .part-title {
+      font-size: 1.02rem; font-weight: 700; font-style: italic;
+      color: #0f172a; border-left: 4px solid var(--primary);
+      padding-left: 10px; margin: 0 0 14px;
+    }
+    .sub-hd { font-weight: 700; font-style: italic; color: #334155; margin: 14px 0 8px; }
+    .passage {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 16px; margin-bottom: 16px; text-align: justify; white-space: pre-line;
+    }
+    .q-item { padding: 12px 0; border-bottom: 1px dashed var(--border); }
+    .q-item:last-child { border-bottom: none; }
+    .q-stem { margin-bottom: 8px; white-space: pre-line; text-align: justify; }
+    .q-num { font-weight: 700; color: var(--primary-dark); }
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+    .opt-lbl {
+      display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .opt-lbl:hover { background: #eff6ff; border-color: #93c5fd; }
+    .opt-lbl input { margin-top: 3px; }
+    .wf-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .wf-row input { max-width: 280px; }
+    .hint-tag {
+      background: #eef2ff; color: #3730a3; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px; font-size: .88rem;
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 11px 20px; font-size: .95rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-secondary { background: #475569; }
+    .btn-secondary:hover { background: #334155; }
+    .btn-ok { background: var(--ok); }
+    .btn-ok:hover { background: #15803d; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .fb { margin-top: 8px; padding: 8px 10px; border-radius: 6px; font-size: .88rem; }
+    .fb.ok { background: #dcfce7; color: #14532d; }
+    .fb.bad { background: #fee2e2; color: #7f1d1d; }
+    .fb.pending { background: #fef3c7; color: #78350f; }
+    .summary-box { border: 2px solid var(--primary); background: #eff6ff; }
+    .score-big { font-size: 1.45rem; font-weight: 800; color: var(--primary-dark); }
+    .hidden { display: none !important; }
+    u { text-underline-offset: 3px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="headerTitle">KHO ĐỀ TIẾNG ANH 9 — LÀM BÀI TRỰC TUYẾN</h1>
+    <div class="meta-bar hidden" id="headerControls">
+      <div class="timer" id="timer">60:00</div>
+      <button class="btn btn-ok" id="btnSubmitTop" type="button">Nộp bài</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- MÀN HÌNH VÀO BÀI (ẨN CÂU HỎI CHO ĐẾN KHI BẤM BẮT ĐẦU) -->
+    <div id="startGate" class="card gate-card">
+      <h2 style="margin:0 0 14px; font-size:1.25rem;">Thông tin vào làm bài</h2>
+      <div id="examBadge"></div>
+      <label class="field">
+        Chọn đề
+        <select id="examSelect"></select>
+      </label>
+      <label class="field">
+        Họ và tên học sinh <span style="color:#dc2626;">*</span>
+        <input type="text" id="studentName" placeholder="Nhập họ tên của bạn..." />
+      </label>
+      <label class="field hidden" id="codeWrap">
+        Mã truy cập bài kiểm tra <span style="color:#dc2626;">*</span>
+        <input type="password" id="accessCode" placeholder="Nhập mã giáo viên cung cấp..." />
+      </label>
+      <div id="gateStatus" class="status-note info"></div>
+      <button class="btn" id="btnStart" type="button" style="width:100%; margin-top:6px;">
+        Bắt đầu làm bài
+      </button>
+    </div>
+
+    <!-- KHU VỰC LÀM BÀI (CHỈ HIỆN SAU KHI BẤM BẮT ĐẦU) -->
+    <div id="examArea" class="hidden">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div id="activeExamInfo"></div>
+        <button class="btn btn-secondary" id="btnBackGate" type="button">Đổi đề khác</button>
+      </div>
+      <div id="resultCard" class="card summary-box hidden"></div>
+      <form id="examForm"></form>
+      <div class="card" style="text-align:center;">
+        <button class="btn btn-ok" id="btnSubmitBottom" type="button" style="min-width:220px;">
+          Nộp bài &amp; Xem điểm phần I–IV
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script src="data/de_thi.js"></script>
+  <script>
+    // Dán URL Web App của Google Apps Script vào đây để tự động gửi bài về Google Sheets:
+    const APPS_SCRIPT_URL = "";
+
+    let EXAMS = [];
+    let currentExam = null;
+    let remainingSec = 3600;
+    let timerId = null;
+    let submitted = false;
+    let lastReportText = "";
+
+    function escHtml(s) {
+      return (s || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/&lt;u&gt;/g, "<u>").replace(/&lt;\/u&gt;/g, "</u>");
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return isNaN(d) ? iso : d.toLocaleString("vi-VN");
+    }
+
+    function checkSchedule(exam) {
+      const now = Date.now();
+      if (exam.mo_tu) {
+        const openMs = Date.parse(exam.mo_tu);
+        if (!isNaN(openMs) && now < openMs) {
+          return { ok: false, msg: `Chưa đến giờ mở đề. Đề sẽ mở vào lúc: ${fmtTime(exam.mo_tu)}.` };
+        }
+      }
+      if (exam.dong_luc) {
+        const closeMs = Date.parse(exam.dong_luc);
+        if (!isNaN(closeMs) && now > closeMs) {
+          return { ok: false, msg: `Đề này đã đóng vĩnh viễn từ lúc: ${fmtTime(exam.dong_luc)}.` };
+        }
+      }
+      const rangeMsg = (exam.mo_tu || exam.dong_luc)
+        ? `Khung giờ mở đề: ${exam.mo_tu ? fmtTime(exam.mo_tu) : "Tự do"} → ${exam.dong_luc ? fmtTime(exam.dong_luc) : "Không giới hạn"}.`
+        : "Đề đang mở — sẵn sàng làm bài.";
+      return { ok: true, msg: rangeMsg };
+    }
+
+    function refreshGateUI() {
+      const idx = Number(document.getElementById("examSelect").value);
+      const ex = EXAMS[idx];
+      if (!ex) return;
+
+      const isTest = ex.loai === "kiem_tra";
+      document.getElementById("examBadge").innerHTML = isTest
+        ? `<span class="badge test">BÀI KIỂM TRA THẬT (Cần mã truy cập)</span>`
+        : `<span class="badge review">BÀI ÔN TẬP (Review — Không cần mã)</span>`;
+
+      const codeWrap = document.getElementById("codeWrap");
+      if (isTest && ex.ma_truy_cap) {
+        codeWrap.classList.remove("hidden");
+      } else {
+        codeWrap.classList.add("hidden");
+        document.getElementById("accessCode").value = "";
+      }
+
+      const sched = checkSchedule(ex);
+      const stEl = document.getElementById("gateStatus");
+      stEl.className = "status-note " + (sched.ok ? "ok" : "err");
+      stEl.textContent = `${sched.msg} | Thời gian làm bài: ${ex.thoi_gian_phut || 60} phút (${ex.tong_cau} câu).`;
+      document.getElementById("btnStart").disabled = !sched.ok;
+    }
+
+    function startTimer(mins, closeIso) {
+      if (timerId) clearInterval(timerId);
+      remainingSec = mins * 60;
+      if (closeIso) {
+        const leftByClose = Math.floor((Date.parse(closeIso) - Date.now()) / 1000);
+        if (!isNaN(leftByClose) && leftByClose < remainingSec) remainingSec = Math.max(0, leftByClose);
+      }
+      const el = document.getElementById("timer");
+      const tick = () => {
+        const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+        const s = String(remainingSec % 60).padStart(2, "0");
+        el.textContent = `${m}:${s}`;
+        if (remainingSec <= 0) {
+          clearInterval(timerId);
+          if (!submitted) submitExam();
+        }
+        remainingSec--;
+      };
+      tick();
+      timerId = setInterval(tick, 1000);
+    }
+
+    function beginExam() {
+      const idx = Number(document.getElementById("examSelect").value);
+      const exam = EXAMS[idx];
+      const name = document.getElementById("studentName").value.trim();
+      const stEl = document.getElementById("gateStatus");
+
+      if (!name) {
+        stEl.className = "status-note err";
+        stEl.textContent = "Vui lòng nhập họ và tên học sinh trước khi bắt đầu!";
+        return;
+      }
+      const sched = checkSchedule(exam);
+      if (!sched.ok) {
+        stEl.className = "status-note err";
+        stEl.textContent = sched.msg;
+        return;
+      }
+      if (exam.loai === "kiem_tra" && exam.ma_truy_cap) {
+        const entered = document.getElementById("accessCode").value.trim();
+        if (entered !== exam.ma_truy_cap) {
+          stEl.className = "status-note err";
+          stEl.textContent = "Mã truy cập không đúng! Vui lòng kiểm tra lại với giáo viên.";
+          return;
+        }
+      }
+
+      document.getElementById("startGate").classList.add("hidden");
+      document.getElementById("examArea").classList.remove("hidden");
+      document.getElementById("headerControls").classList.remove("hidden");
+      const badge = exam.loai === "kiem_tra"
+        ? `<span class="badge test" style="margin:0 8px 0 0;">BÀI KIỂM TRA</span>`
+        : `<span class="badge review" style="margin:0 8px 0 0;">BÀI ÔN TẬP</span>`;
+      document.getElementById("activeExamInfo").innerHTML = `${badge}<strong>${escHtml(exam.ten_de)}</strong> — Học sinh: <strong>${escHtml(name)}</strong>`;
+      renderExam(exam);
+    }
+
+    function backToGate() {
+      if (!submitted && !confirm("Bạn có chắc muốn thoát bài đang làm để đổi đề khác?")) return;
+      if (timerId) clearInterval(timerId);
+      document.getElementById("examArea").classList.add("hidden");
+      document.getElementById("headerControls").classList.add("hidden");
+      document.getElementById("startGate").classList.remove("hidden");
+      refreshGateUI();
+    }
+
+    function renderExam(exam) {
+      currentExam = exam;
+      submitted = false;
+      document.getElementById("resultCard").classList.add("hidden");
+      const form = document.getElementById("examForm");
+      form.innerHTML = "";
+
+      const partHeaders = {
+        I: "I. Choose the word / phrase / sentence (A, B, C or D) that best fits the space or best answers the question. (4.0 pts)",
+        II: "II. Choose the word (A, B, C or D) that best fits each space in the following passage. (1.5 pts)",
+        III: "III. Read the following passage. Decide whether the statements are True or False and choose the correct answer. (1.5 pts)",
+        IV: "IV. Use the correct form of the word given in each sentence. (1.5 pts)",
+        V: "V. Rearrange the groups of words in a correct order to make complete sentences. (0.5 pt)",
+        VI: "VI. Rewrite each of the following sentences so that it means almost the same as the sentence before it. (1.0 pt)",
+      };
+
+      for (const pk of ["I", "II", "III", "IV", "V", "VI"]) {
+        const qs = exam.parts[pk] || [];
+        if (!qs.length) continue;
+        const sec = document.createElement("section");
+        sec.className = "card";
+        sec.innerHTML = `<h2 class="part-title">${partHeaders[pk]}</h2>`;
+
+        if ((pk === "II" || pk === "III") && qs[0].nhom_ngu_lieu) {
+          const pTxt = exam.passages[qs[0].nhom_ngu_lieu] || "";
+          sec.innerHTML += `<div class="passage">${escHtml(pTxt)}</div>`;
+        }
+
+        let printedPron = false, printedStress = false, printedVocab = false;
+        for (const q of qs) {
+          if (pk === "I") {
+            const yc = (q.yeu_cau || "").toLowerCase();
+            if (q.ky_nang === "ngu_am" && (yc.includes("pronounc") || yc.includes("sound"))) {
+              if (!printedPron) { sec.innerHTML += `<div class="sub-hd">Choose the word whose underlined part is pronounced differently from that of the others.</div>`; printedPron = true; }
+            } else if (q.ky_nang === "ngu_am" && yc.includes("stress")) {
+              if (!printedStress) { sec.innerHTML += `<div class="sub-hd">Choose the word whose main stress pattern is not the same as that of the others.</div>`; printedStress = true; }
+            } else if (!printedVocab) {
+              sec.innerHTML += `<div class="sub-hd">Choose the word / phrase / sentence (A, B, C or D) that best fits the space.</div>`; printedVocab = true;
+            }
+          }
+
+          const div = document.createElement("div");
+          div.className = "q-item";
+          div.id = `q_${q.stt}`;
+
+          if (q.dang_cau === "trac_nghiem" || q.dang_cau === "dien_doan_van") {
+            const showStem = !(pk === "I" && q.ky_nang === "ngu_am") && pk !== "II";
+            let html = showStem
+              ? `<div class="q-stem"><span class="q-num">Câu ${q.stt}.</span> ${escHtml(q.noi_dung)}</div>`
+              : `<div class="q-stem"><span class="q-num">Câu ${q.stt}.</span></div>`;
+            html += `<div class="opts">`;
+            for (const k of ["A", "B", "C", "D"]) {
+              html += `<label class="opt-lbl"><input type="radio" name="q_${q.stt}" value="${k}" /><span><strong>${k}.</strong> ${escHtml(q[k])}</span></label>`;
+            }
+            html += `</div><div class="fb hidden" id="fb_${q.stt}"></div>`;
+            div.innerHTML = html;
+          } else if (q.dang_cau === "dung_sai") {
+            div.innerHTML = `
+              <div class="q-stem"><span class="q-num">Câu ${q.stt}.</span> ${escHtml(q.noi_dung)}</div>
+              <div class="opts" style="max-width:340px;">
+                <label class="opt-lbl"><input type="radio" name="q_${q.stt}" value="D" /><span><strong>True</strong></span></label>
+                <label class="opt-lbl"><input type="radio" name="q_${q.stt}" value="S" /><span><strong>False</strong></span></label>
+              </div>
+              <div class="fb hidden" id="fb_${q.stt}"></div>`;
+          } else if (q.dang_cau === "dien_ngan") {
+            const m = q.noi_dung.match(/\(([A-Za-z]+)\)\s*$/);
+            const body = m ? q.noi_dung.slice(0, m.index).trim() : q.noi_dung;
+            const hint = m ? `<span class="hint-tag">(${m[1].toLowerCase()})</span>` : "";
+            div.innerHTML = `
+              <div class="q-stem"><span class="q-num">Câu ${q.stt}.</span> ${escHtml(body)} ${hint}</div>
+              <div class="wf-row"><input type="text" name="q_${q.stt}" autocomplete="off" placeholder="Nhập dạng đúng của từ..." /></div>
+              <div class="fb hidden" id="fb_${q.stt}"></div>`;
+          } else {
+            const starter = q.goi_y_dau_cau ? q.goi_y_dau_cau + " " : "";
+            div.innerHTML = `
+              <div class="q-stem"><span class="q-num">Câu ${q.stt}.</span> ${escHtml(q.noi_dung)}</div>
+              <input type="text" name="q_${q.stt}" value="${escHtml(starter)}" placeholder="Nhập câu hoàn chỉnh..." />
+              <div class="fb hidden" id="fb_${q.stt}"></div>`;
+          }
+          sec.appendChild(div);
+        }
+        form.appendChild(sec);
+      }
+      startTimer(exam.thoi_gian_phut || 60, exam.dong_luc);
+    }
+
+    function getAnswer(q) {
+      if (q.dang_cau === "trac_nghiem" || q.dang_cau === "dien_doan_van" || q.dang_cau === "dung_sai") {
+        const checked = document.querySelector(`input[name="q_${q.stt}"]:checked`);
+        return checked ? checked.value.trim() : "";
+      }
+      const inp = document.querySelector(`input[name="q_${q.stt}"]`);
+      return inp ? inp.value.trim() : "";
+    }
+
+    async function submitExam() {
+      if (!currentExam) return;
+      const student = document.getElementById("studentName").value.trim() || "Học sinh";
+      submitted = true;
+      if (timerId) clearInterval(timerId);
+
+      let autoRight = 0, autoTotal = 0;
+      const wrongList = [];
+      const essayList = [];
+
+      for (const pk of ["I", "II", "III", "IV", "V", "VI"]) {
+        for (const q of currentExam.parts[pk] || []) {
+          const ans = getAnswer(q);
+          const fb = document.getElementById(`fb_${q.stt}`);
+          fb.classList.remove("hidden", "ok", "bad", "pending");
+
+          if (pk === "V" || pk === "VI") {
+            essayList.push({ stt: q.stt, answer: ans, key: q.dap_an });
+            fb.classList.add("pending");
+            fb.innerHTML = `<strong>Đã ghi nhận để giáo viên chấm.</strong> Đáp án tham khảo: <em>${escHtml(q.dap_an)}</em>`;
+          } else {
+            autoTotal++;
+            const isRight = ans.toLowerCase() === q.dap_an.toLowerCase();
+            if (isRight) {
+              autoRight++;
+              fb.classList.add("ok");
+              fb.innerHTML = `✔ Chính xác! ${escHtml(q.giai_thich)}`;
+            } else {
+              const showKey = q.dang_cau === "dung_sai" ? (q.dap_an === "D" ? "True" : "False") : q.dap_an;
+              const showAns = q.dang_cau === "dung_sai" ? (ans === "D" ? "True" : ans === "S" ? "False" : "(Bỏ trống)") : (ans || "(Bỏ trống)");
+              wrongList.push(`Câu ${q.stt}: Chọn ${showAns} | Đúng: ${showKey}`);
+              fb.classList.add("bad");
+              fb.innerHTML = `✘ Chưa đúng (Đáp án: <strong>${escHtml(showKey)}</strong>). ${escHtml(q.giai_thich)}`;
+            }
+          }
+        }
+      }
+
+      const autoScore = (autoRight * 0.25).toFixed(2);
+      const maxAuto = (autoTotal * 0.25).toFixed(2);
+      const nowStr = new Date().toLocaleString("vi-VN");
+
+      lastReportText = [
+        `PHIẾU NỘP BÀI — ${currentExam.ten_de}`,
+        `Học sinh: ${student} | Thời gian nộp: ${nowStr}`,
+        `Điểm phần tự chấm (Phần I-IV): ${autoScore}/${maxAuto} (${autoRight}/${autoTotal} câu đúng)`,
+        `--- CÂU SAI PHẦN I-IV ---`,
+        wrongList.length ? wrongList.join("\n") : "Không sai câu nào!",
+        `--- BÀI TỰ LUẬN PHẦN V-VI (GIÁO VIÊN CHẤM 1.5đ) ---`,
+        ...essayList.map(e => `Câu ${e.stt}: ${e.answer || "(Bỏ trống)"}\n  -> Gợi ý đáp án: ${e.key}`)
+      ].join("\n");
+
+      let sheetStatus = "Chưa gắn link Google Sheets (dùng nút Sao chép / Tải file bên dưới để gửi giáo viên).";
+      if (APPS_SCRIPT_URL) {
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              timestamp: nowStr,
+              student,
+              examId: currentExam.id,
+              examTitle: currentExam.ten_de,
+              autoScore,
+              autoRight,
+              autoTotal,
+              wrongSummary: wrongList.join(" ; "),
+              essayAnswers: essayList.map(e => `C${e.stt}: ${e.answer}`).join(" | "),
+            }),
+          });
+          sheetStatus = "✔ Đã tự động gửi bài làm về Google Sheets của giáo viên!";
+        } catch (err) {
+          sheetStatus = "⚠ Không gửi được lên Google Sheets — vui lòng bấm Sao chép hoặc Tải phiếu bài làm gửi giáo viên.";
+        }
+      }
+
+      const rc = document.getElementById("resultCard");
+      rc.classList.remove("hidden");
+      rc.innerHTML = `
+        <div class="score-big">Điểm phần I–IV (tự chấm): ${autoScore} / ${maxAuto} điểm (${autoRight}/${autoTotal} câu)</div>
+        <p style="margin:6px 0;">Phần V–VI (1.50 điểm tự luận) đã được lưu để giáo viên chấm tay.</p>
+        <p style="margin:6px 0; color:#334155;"><strong>Trạng thái gửi bài:</strong> ${sheetStatus}</p>
+        <div class="actions">
+          <button class="btn" type="button" id="btnCopy">Sao chép kết quả gửi Zalo / Messenger</button>
+          <button class="btn btn-secondary" type="button" id="btnDownload">Tải phiếu bài làm (.txt)</button>
+        </div>`;
+
+      document.getElementById("btnCopy").onclick = () => {
+        navigator.clipboard.writeText(lastReportText).then(() => alert("Đã sao chép! Bạn hãy dán gửi cho giáo viên."));
+      };
+      document.getElementById("btnDownload").onclick = () => {
+        const blob = new Blob([lastReportText], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `BaiLam_${currentExam.ma_de}_${student.replace(/\s+/g, "_")}.txt`;
+        a.click();
+      };
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function init() {
+      let data = window.EXAMS_DATA;
+      if (!data) {
+        const res = await fetch("data/de_thi.json");
+        data = await res.json();
+      }
+      EXAMS = data.exams || [];
+      const sel = document.getElementById("examSelect");
+      EXAMS.forEach((ex, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = ex.ten_de;
+        sel.appendChild(opt);
+      });
+      sel.onchange = refreshGateUI;
+      document.getElementById("btnStart").onclick = beginExam;
+      document.getElementById("btnBackGate").onclick = backToGate;
+      document.getElementById("btnSubmitTop").onclick = submitExam;
+      document.getElementById("btnSubmitBottom").onclick = submitExam;
+      refreshGateUI();
+    }
+    init();
+  </script>
+</body>
+</html>
