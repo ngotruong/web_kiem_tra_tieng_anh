@@ -112,7 +112,7 @@
 </head>
 <body>
   <header>
-    <h1 id="headerTitle">KHO ĐỀ TIẾNG ANH 9 — LÀM BÀI TRỰC TUYẾN</h1>
+    <h1 id="headerTitle">KHO ĐỀ TIẾNG ANH — LÀM BÀI TRỰC TUYẾN</h1>
     <div class="meta-bar hidden" id="headerControls">
       <div class="timer" id="timer">60:00</div>
       <button class="btn btn-ok" id="btnSubmitTop" type="button">Nộp bài</button>
@@ -152,7 +152,7 @@
       <form id="examForm"></form>
       <div class="card" style="text-align:center;">
         <button class="btn btn-ok" id="btnSubmitBottom" type="button" style="min-width:220px;">
-          Nộp bài &amp; Xem điểm phần I–IV
+          Nộp bài &amp; Xem điểm
         </button>
       </div>
     </div>
@@ -161,7 +161,7 @@
   <script src="data/de_thi.js"></script>
   <script>
     // Dán URL Web App của Google Apps Script vào đây để tự động gửi bài về Google Sheets:
-    const APPS_SCRIPT_URL = "";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyB3jJswplr718ptnGw96XW547k1SdWeQHWLaLqS4bXAQS-1FfLdQrJtJPVO1GZk4Et/exec";
 
     let EXAMS = [];
     let currentExam = null;
@@ -176,22 +176,47 @@
         .replace(/&lt;u&gt;/g, "<u>").replace(/&lt;\/u&gt;/g, "</u>");
     }
 
+    function parseTimeVN(str) {
+      if (!str) return NaN;
+      let s = str.trim();
+      // Ho tro go nhanh gio trong ngay: "22:30" hoac "22h30" -> lay ngay hom nay (+07:00)
+      const hm = s.match(/^(\d{1,2})[:hH](\d{2})$/);
+      if (hm) {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        s = `${y}-${m}-${d}T${hm[1].padStart(2, "0")}:${hm[2]}:00+07:00`;
+        return Date.parse(s);
+      }
+      // Ho tro dinh dang trong Google Sheets: "YYYY-MM-DD HH:MM" -> ISO +07:00
+      if (/^\d{4}-\d{2}-\d{2}\s+\d{1,2}:\d{2}(:\d{2})?$/.test(s)) {
+        const [d, t] = s.split(/\s+/);
+        const parts = t.split(":");
+        const hh = parts[0].padStart(2, "0");
+        const mm = parts[1].padStart(2, "0");
+        const ss = (parts[2] || "00").padStart(2, "0");
+        s = `${d}T${hh}:${mm}:${ss}+07:00`;
+      }
+      return Date.parse(s);
+    }
+
     function fmtTime(iso) {
       if (!iso) return "";
-      const d = new Date(iso);
-      return isNaN(d) ? iso : d.toLocaleString("vi-VN");
+      const ms = parseTimeVN(iso);
+      return isNaN(ms) ? iso : new Date(ms).toLocaleString("vi-VN");
     }
 
     function checkSchedule(exam) {
       const now = Date.now();
       if (exam.mo_tu) {
-        const openMs = Date.parse(exam.mo_tu);
+        const openMs = parseTimeVN(exam.mo_tu);
         if (!isNaN(openMs) && now < openMs) {
           return { ok: false, msg: `Chưa đến giờ mở đề. Đề sẽ mở vào lúc: ${fmtTime(exam.mo_tu)}.` };
         }
       }
       if (exam.dong_luc) {
-        const closeMs = Date.parse(exam.dong_luc);
+        const closeMs = parseTimeVN(exam.dong_luc);
         if (!isNaN(closeMs) && now > closeMs) {
           return { ok: false, msg: `Đề này đã đóng vĩnh viễn từ lúc: ${fmtTime(exam.dong_luc)}.` };
         }
@@ -231,7 +256,7 @@
       if (timerId) clearInterval(timerId);
       remainingSec = mins * 60;
       if (closeIso) {
-        const leftByClose = Math.floor((Date.parse(closeIso) - Date.now()) / 1000);
+        const leftByClose = Math.floor((parseTimeVN(closeIso) - Date.now()) / 1000);
         if (!isNaN(leftByClose) && leftByClose < remainingSec) remainingSec = Math.max(0, leftByClose);
       }
       const el = document.getElementById("timer");
@@ -301,7 +326,7 @@
       const form = document.getElementById("examForm");
       form.innerHTML = "";
 
-      const partHeaders = {
+      const defaultPartHeaders = {
         I: "I. Choose the word / phrase / sentence (A, B, C or D) that best fits the space or best answers the question. (4.0 pts)",
         II: "II. Choose the word (A, B, C or D) that best fits each space in the following passage. (1.5 pts)",
         III: "III. Read the following passage. Decide whether the statements are True or False and choose the correct answer. (1.5 pts)",
@@ -309,6 +334,7 @@
         V: "V. Rearrange the groups of words in a correct order to make complete sentences. (0.5 pt)",
         VI: "VI. Rewrite each of the following sentences so that it means almost the same as the sentence before it. (1.0 pt)",
       };
+      const partHeaders = Object.assign({}, defaultPartHeaders, exam.part_headers || {});
 
       for (const pk of ["I", "II", "III", "IV", "V", "VI"]) {
         const qs = exam.parts[pk] || [];
@@ -359,12 +385,12 @@
               </div>
               <div class="fb hidden" id="fb_${q.stt}"></div>`;
           } else if (q.dang_cau === "dien_ngan") {
-            const m = q.noi_dung.match(/\(([A-Za-z]+)\)\s*$/);
+            const m = q.noi_dung.match(/\(([^()]+)\)\s*$/);
             const body = m ? q.noi_dung.slice(0, m.index).trim() : q.noi_dung;
-            const hint = m ? `<span class="hint-tag">(${m[1].toLowerCase()})</span>` : "";
+            const hint = m ? `<span class="hint-tag">(${escHtml(m[1].trim())})</span>` : "";
             div.innerHTML = `
               <div class="q-stem"><span class="q-num">Câu ${q.stt}.</span> ${escHtml(body)} ${hint}</div>
-              <div class="wf-row"><input type="text" name="q_${q.stt}" autocomplete="off" placeholder="Nhập dạng đúng của từ..." /></div>
+              <div class="wf-row"><input type="text" name="q_${q.stt}" autocomplete="off" placeholder="Nhập đáp án..." /></div>
               <div class="fb hidden" id="fb_${q.stt}"></div>`;
           } else {
             const starter = q.goi_y_dau_cau ? q.goi_y_dau_cau + " " : "";
@@ -411,7 +437,9 @@
             fb.innerHTML = `<strong>Đã ghi nhận để giáo viên chấm.</strong> Đáp án tham khảo: <em>${escHtml(q.dap_an)}</em>`;
           } else {
             autoTotal++;
-            const isRight = ans.toLowerCase() === q.dap_an.toLowerCase();
+            const norm = s => (s || "").trim().replace(/\s+/g, " ").toLowerCase();
+            const accepted = q.dap_an.split("/").map(norm).filter(Boolean);
+            const isRight = accepted.includes(norm(ans));
             if (isRight) {
               autoRight++;
               fb.classList.add("ok");
@@ -429,15 +457,16 @@
 
       const autoScore = (autoRight * 0.25).toFixed(2);
       const maxAuto = (autoTotal * 0.25).toFixed(2);
+      const maxEssay = (essayList.length * 0.25).toFixed(2);
       const nowStr = new Date().toLocaleString("vi-VN");
 
       lastReportText = [
         `PHIẾU NỘP BÀI — ${currentExam.ten_de}`,
         `Học sinh: ${student} | Thời gian nộp: ${nowStr}`,
-        `Điểm phần tự chấm (Phần I-IV): ${autoScore}/${maxAuto} (${autoRight}/${autoTotal} câu đúng)`,
-        `--- CÂU SAI PHẦN I-IV ---`,
+        `Điểm phần tự chấm: ${autoScore}/${maxAuto} (${autoRight}/${autoTotal} câu đúng)`,
+        `--- CÂU SAI PHẦN TỰ CHẤM ---`,
         wrongList.length ? wrongList.join("\n") : "Không sai câu nào!",
-        `--- BÀI TỰ LUẬN PHẦN V-VI (GIÁO VIÊN CHẤM 1.5đ) ---`,
+        `--- BÀI TỰ LUẬN (GIÁO VIÊN CHẤM ${maxEssay}đ) ---`,
         ...essayList.map(e => `Câu ${e.stt}: ${e.answer || "(Bỏ trống)"}\n  -> Gợi ý đáp án: ${e.key}`)
       ].join("\n");
 
@@ -469,8 +498,8 @@
       const rc = document.getElementById("resultCard");
       rc.classList.remove("hidden");
       rc.innerHTML = `
-        <div class="score-big">Điểm phần I–IV (tự chấm): ${autoScore} / ${maxAuto} điểm (${autoRight}/${autoTotal} câu)</div>
-        <p style="margin:6px 0;">Phần V–VI (1.50 điểm tự luận) đã được lưu để giáo viên chấm tay.</p>
+        <div class="score-big">Điểm phần tự chấm: ${autoScore} / ${maxAuto} điểm (${autoRight}/${autoTotal} câu)</div>
+        <p style="margin:6px 0;">Phần tự luận (${maxEssay} điểm — ${essayList.length} câu) đã được lưu để giáo viên chấm tay.</p>
         <p style="margin:6px 0; color:#334155;"><strong>Trạng thái gửi bài:</strong> ${sheetStatus}</p>
         <div class="actions">
           <button class="btn" type="button" id="btnCopy">Sao chép kết quả gửi Zalo / Messenger</button>
@@ -488,6 +517,33 @@
         a.click();
       };
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function syncConfigFromSheet() {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + "?t=" + Date.now());
+        const json = await res.json();
+        if (json && json.configs) {
+          const sel = document.getElementById("examSelect");
+          EXAMS.forEach((ex, i) => {
+            const c = json.configs[ex.id];
+            if (c) {
+              ex.loai = c.loai || ex.loai;
+              ex.ma_truy_cap = c.ma_truy_cap ?? ex.ma_truy_cap;
+              ex.mo_tu = c.mo_tu ?? ex.mo_tu;
+              ex.dong_luc = c.dong_luc ?? ex.dong_luc;
+              if (c.thoi_gian_phut) ex.thoi_gian_phut = c.thoi_gian_phut;
+              const nhan = ex.loai === "kiem_tra" ? "Bài Kiểm tra" : "Bài Ôn tập";
+              ex.ten_de = ex.ten_de.replace(/^\[.*?\]/, `[${nhan}]`);
+              if (sel.options[i]) sel.options[i].textContent = ex.ten_de;
+            }
+          });
+          refreshGateUI();
+        }
+      } catch (e) {
+        console.warn("Khong doc duoc cau hinh tu Google Sheets:", e);
+      }
     }
 
     async function init() {
@@ -510,6 +566,7 @@
       document.getElementById("btnSubmitTop").onclick = submitExam;
       document.getElementById("btnSubmitBottom").onclick = submitExam;
       refreshGateUI();
+      syncConfigFromSheet();
     }
     init();
   </script>

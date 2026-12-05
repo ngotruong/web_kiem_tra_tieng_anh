@@ -7,22 +7,57 @@
   },
   "de_thi": {
     "tu-sinh_on-tap-u456_de01": {
+      "ten_de": "Review Unit 4, 5, 6 - Test 1",
       "loai": "on_tap",
       "ma_truy_cap": "",
       "mo_tu": "",
       "dong_luc": ""
     },
     "tu-sinh_on-tap-u456_de02": {
+      "ten_de": "Review Unit 4, 5, 6 - Test 2",
       "loai": "on_tap",
       "ma_truy_cap": "",
       "mo_tu": "",
       "dong_luc": ""
     },
     "tu-sinh_on-tap-u456_de03": {
+      "ten_de": "Review Unit 4, 5, 6 - Test 3",
       "loai": "on_tap",
       "ma_truy_cap": "",
       "mo_tu": "",
       "dong_luc": ""
+    },
+    "tu-sinh_kt-4-thi-cb_de01": {
+      "ten_de": "[Bài Kiểm tra] 4 Thì Cơ Bản - Ca Sáng - Mã đề 01 (40 câu - 45p)",
+      "loai": "kiem_tra",
+      "thoi_gian_phut": 45,
+      "ma_truy_cap": "",
+      "mo_tu": "",
+      "dong_luc": "2026-12-11T23:59:59+07:00"
+    },
+    "tu-sinh_kt-4-thi-cb_de02": {
+      "ten_de": "[Bài Kiểm tra] 4 Thì Cơ Bản - Ca Sáng - Mã đề 02 (40 câu - 45p)",
+      "loai": "kiem_tra",
+      "thoi_gian_phut": 45,
+      "ma_truy_cap": "",
+      "mo_tu": "",
+      "dong_luc": "2026-12-11T23:59:59+07:00"
+    },
+    "tu-sinh_kt-4-thi-cb_de03": {
+      "ten_de": "[Bài Kiểm tra] 4 Thì Cơ Bản - Ca Chiều - Mã đề 03 (40 câu - 45p)",
+      "loai": "kiem_tra",
+      "thoi_gian_phut": 45,
+      "ma_truy_cap": "",
+      "mo_tu": "",
+      "dong_luc": "2026-12-11T23:59:59+07:00"
+    },
+    "tu-sinh_kt-4-thi-cb_de04": {
+      "ten_de": "[Bài Kiểm tra] 4 Thì Cơ Bản - Ca Chiều - Mã đề 04 (40 câu - 45p)",
+      "loai": "kiem_tra",
+      "thoi_gian_phut": 45,
+      "ma_truy_cap": "",
+      "mo_tu": "",
+      "dong_luc": "2026-12-11T23:59:59+07:00"
     }
   }
 }
